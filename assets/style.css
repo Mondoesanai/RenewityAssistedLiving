@@ -179,6 +179,10 @@ footer a:hover{opacity:1 !important;}
 .stat-label{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.82);margin-top:.7em;font-weight:500;}
 .stat-num.on-light{color:var(--blue-deep);}
 .stat-label.on-light{color:var(--ink-faint);}
+/* crawler-safe reveal: digits never change, only this transform/opacity pop does */
+.stat-num[data-count]{opacity:0;transform:translateY(10px) scale(.92);transition:opacity .5s var(--ease),transform .5s var(--ease);}
+.stat-num[data-count].counted{opacity:1;transform:none;}
+@media (prefers-reduced-motion: reduce){.stat-num[data-count]{opacity:1;transform:none;transition:none;}}
 
 /* ---------- accordion (FAQ) ---------- */
 .acc-item{border-bottom:1px solid rgba(16,32,48,.12);}

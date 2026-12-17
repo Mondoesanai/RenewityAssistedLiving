@@ -44,25 +44,17 @@ document.addEventListener('DOMContentLoaded', () => {
   revealEls.forEach(el => io.observe(el));
 
   /* count-up stats */
+  // 2026-12-17: this used to rewrite textContent every animation frame — if
+  // Google's renderer snapshotted mid-tick, the half-finished number (not the
+  // real "20"/"5:1"/"24/7") is what got indexed, exactly as happened on a
+  // sibling site. The raw HTML already carries the correct final value, so
+  // now the digits are never touched; only a CSS reveal animates.
   const counters = document.querySelectorAll('[data-count]');
   const countIO = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      const el = entry.target;
-      const target = parseFloat(el.dataset.count);
-      const suffix = el.dataset.suffix || '';
-      const prefix = el.dataset.prefix || '';
-      const dur = 2600;
-      const start = performance.now();
-      const tick = (now) => {
-        const p = Math.min((now - start) / dur, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const val = Math.round(target * eased);
-        el.textContent = prefix + val + suffix;
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      countIO.unobserve(el);
+      entry.target.classList.add('counted');
+      countIO.unobserve(entry.target);
     });
   }, { threshold: 0.5 });
   counters.forEach(el => countIO.observe(el));
